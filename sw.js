@@ -1,8 +1,8 @@
 // Service Worker for PWA
 const CACHE_NAME = 'investor-risk-v1';
 const urlsToCache = [
-  '/index.html',
-  '/'
+  './index.html',
+  './'
 ];
 
 // Install Service Worker
