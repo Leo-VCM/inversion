@@ -2,7 +2,7 @@
   "name": "反向投資風控平台",
   "short_name": "投資風控",
   "description": "在投資之前，先拆解你的愚蠢",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
