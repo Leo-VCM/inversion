@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>反向投資風控平台 - 在投資之前，先拆解你的愚蠢</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="在投資之前，先拆解你的愚蠢。基於 Charlie Munger 的反向思考原則。">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="投資風控">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23ff4444' width='192' height='192'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='white'%3E🧨%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Landing Page */
+        .landing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+        }
+
+        .landing h1 {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .landing h2 {
+            font-size: clamp(1rem, 4vw, 2rem);
+            font-weight: 400;
+            color: #888;
+            margin-bottom: 3rem;
+            max-width: 800px;
+        }
+
+        .landing .subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 4rem;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #0a0a0a;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            touch-action: manipulation;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            background: #cccccc;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            display: none;
+            min-height: 100vh;
+            padding: 1.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1a1a1a;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffffff 0%, #808080 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .dimension-title {
+            text-align: center;
+            color: #888;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .question {
+            background: #151515;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #2a2a2a;
+        }
+
+        .question h3 {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            background: #1a1a1a;
+            border: 2px solid #2a2a2a;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            text-align: left;
+            touch-action: manipulation;
+        }
+
+        .option:active {
+            transform: scale(0.98);
+        }
+
+        .option.selected {
+            border-color: #ffffff;
+            background: #252525;
+        }
+
+        .btn-next {
+            background: #ffffff;
+            color: #0a0a0a;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 2rem;
+            touch-action: manipulation;
+        }
+
+        .btn-next:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-next:active:not(:disabled) {
+            transform: scale(0.98);
+            background: #cccccc;
+        }
+
+        /* Result Page */
+        .result-container {
+            display: none;
+            min-height: 100vh;
+            padding: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .result-header h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #ff4444;
+        }
+
+        .result-header .sdi-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 1.5rem 0;
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-header .description {
+            font-size: 1.2rem;
+            color: #888;
+        }
+
+        .investor-type {
+            background: #151515;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #2a2a2a;
+        }
+
+        .investor-type h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+
+        .investor-type p {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .risks-list {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .risks-list li {
+            padding: 1rem;
+            background: #1a1a1a;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #ff4444;
+            font-size: 0.95rem;
+        }
+
+        .bankruptcy-path {
+            background: #1a0000;
+            border: 2px solid #ff4444;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .bankruptcy-path h3 {
+            color: #ff4444;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .dimension-scores {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .dimension-score {
+            background: #151515;
+            padding: 1.5rem;
+            border: 1px solid #2a2a2a;
+        }
+
+        .dimension-score h4 {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .score-bar {
+            height: 6px;
+            background: #1a1a1a;
+            margin-top: 0.8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444 0%, #cc0000 100%);
+            transition: width 1s ease;
+        }
+
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .btn-action {
+            padding: 1.2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid;
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            touch-action: manipulation;
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            color: #ff4444;
+            border-color: #ff4444;
+        }
+
+        .btn-danger:active {
+            background: #ff4444;
+            color: #0a0a0a;
+        }
+
+        .btn-learn {
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .btn-learn:active {
+            background: #ffffff;
+            color: #0a0a0a;
+        }
+
+        /* Education Module */
+        .education-container {
+            display: none;
+            min-height: 100vh;
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .education-container.active {
+            display: block;
+        }
+
+        .museum-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .museum-header h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .failure-cases {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .case-card {
+            background: #151515;
+            border: 1px solid #2a2a2a;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        .case-card:active {
+            border-color: #ff4444;
+            transform: scale(0.98);
+        }
+
+        .case-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .case-card p {
+            color: #aaa;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 4rem 0;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            border: 3px solid #1a1a1a;
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (min-width: 768px) {
+            .action-buttons {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+
+            .dimension-scores {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .failure-cases {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing" id="landingPage">
+        <h1>想投資？</h1>
+        <h2>先看看你有多容易破產。</h2>
+        <p class="subtitle">大部分人不是輸給市場<br>是輸給自己。</p>
+        <button class="btn-primary" id="startBtn">開始測驗</button>
+    </div>
+
+    <!-- Quiz Container -->
+    <div class="quiz-container" id="quizContainer">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-counter" id="questionCounter"></div>
+        <div class="dimension-title" id="dimensionTitle"></div>
+        <div class="question" id="questionCard">
+            <h3 id="questionText"></h3>
+            <div class="options" id="optionsContainer"></div>
+            <button class="btn-next" id="nextBtn" disabled>下一題</button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading" id="loadingScreen">
+        <div class="spinner"></div>
+        <h2>正在分析你的自我毀滅傾向...</h2>
+        <p style="color: #666; margin-top: 1rem;">這可能需要一點時間</p>
+    </div>
+
+    <!-- Result Page -->
+    <div class="result-container" id="resultContainer">
+        <div class="result-header">
+            <h1>🧨 你的自我毀滅機率</h1>
+            <div class="sdi-score" id="sdiScore">--</div>
+            <p class="description">三年內重大虧損機率</p>
+        </div>
+
+        <div class="investor-type" id="investorTypeCard">
+            <h2 id="investorTypeName"></h2>
+            <p id="investorTypeDesc"></p>
+            
+            <h3 style="color: #ff6b6b; margin-top: 2rem;">你最危險的特質：</h3>
+            <div id="dimensionScoresContainer" class="dimension-scores"></div>
+
+            <h3 style="color: #ff6b6b; margin-top: 2rem;">主要風險：</h3>
+            <ul class="risks-list" id="risksList"></ul>
+
+            <div class="bankruptcy-path">
+                <h3>破產路徑圖</h3>
+                <p id="bankruptcyPath"></p>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-action btn-danger" id="investAnywayBtn">我還是要投資</button>
+            <button class="btn-action btn-learn" id="learnBtn">我想學習如何避免愚蠢</button>
+        </div>
+    </div>
+
+    <!-- Education Module -->
+    <div class="education-container" id="educationContainer">
+        <div class="museum-header">
+            <h1>🔥 失敗案例博物館</h1>
+            <p style="color: #888; margin-top: 1rem; font-size: 1.1rem;">
+                學習別人如何毀掉自己
+            </p>
+        </div>
+
+        <div class="failure-cases" id="failureCases">
+            <!-- Cases will be added by JavaScript -->
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            <button class="btn-action btn-learn" id="backToResultsBtn">返回結果</button>
+        </div>
+    </div>
+
+    <script>
+        // Question Database
+        const questionDatabase = {
+            dimension1: {
+                name: "情緒穩定度",
+                weight: 0.25,
+                questions: [
+                    { id: 1, text: "你的股票一天內跌了 15%，你的第一反應是？", options: [
+                        { text: "立刻賣出止損，不能再虧了", score: 0.9 },
+                        { text: "等反彈再說，一定會回來的", score: 0.7 },
+                        { text: "檢視基本面是否改變", score: 0.2 },
+                        { text: "加碼攤平，越跌越買", score: 0.85 }
+                    ]},
+                    { id: 2, text: "看到朋友三個月賺了 50%，你會？", options: [
+                        { text: "立刻問他怎麼做的並跟進", score: 0.8 },
+                        { text: "感到焦慮，覺得自己錯過機會", score: 0.75 },
+                        { text: "祝福他，但不改變自己策略", score: 0.15 },
+                        { text: "懷疑他運氣好或隱瞞風險", score: 0.3 }
+                    ]},
+                    { id: 3, text: "你持有的股票連續三週橫盤不動，你會？", options: [
+                        { text: "感到無聊，想換成會動的標的", score: 0.8 },
+                        { text: "開始懷疑自己的判斷", score: 0.6 },
+                        { text: "繼續持有，耐心等待", score: 0.1 },
+                        { text: "增加研究，確認投資邏輯", score: 0.2 }
+                    ]},
+                    { id: 4, text: "你看到一支股票三天漲了 30%，你會？", options: [
+                        { text: "立刻追進，怕錯過後面的漲幅", score: 0.95 },
+                        { text: "觀望一下，但內心很焦慮", score: 0.7 },
+                        { text: "完全不受影響，不是我的策略", score: 0.1 },
+                        { text: "研究是否有基本面支撐", score: 0.25 }
+                    ]},
+                    { id: 5, text: "當你虧損 20% 時，你的睡眠品質？", options: [
+                        { text: "完全失眠，整夜想著怎麼辦", score: 0.9 },
+                        { text: "睡得不好，常常驚醒", score: 0.7 },
+                        { text: "有點影響，但還能睡", score: 0.4 },
+                        { text: "完全不影響，這是預期內", score: 0.1 }
+                    ]},
+                    { id: 6, text: "市場突然大跌 10%，你的第一反應？", options: [
+                        { text: "全部賣出，保住本金最重要", score: 0.95 },
+                        { text: "賣出一半，降低風險", score: 0.6 },
+                        { text: "不動，等待市場恢復", score: 0.2 },
+                        { text: "加碼買入，危機就是轉機", score: 0.3 }
+                    ]},
+                    { id: 7, text: "你持有的股票突然大漲 50%，你會？", options: [
+                        { text: "繼續持有，一定還會漲", score: 0.8 },
+                        { text: "全部賣出，落袋為安", score: 0.4 },
+                        { text: "賣出部分，鎖定利潤", score: 0.2 },
+                        { text: "重新評估，決定是否繼續持有", score: 0.15 }
+                    ]},
+                    { id: 8, text: "當你發現自己判斷錯誤時？", options: [
+                        { text: "拒絕承認，繼續等待反轉", score: 0.9 },
+                        { text: "感到羞愧，不想面對", score: 0.7 },
+                        { text: "找理由解釋，不是我的問題", score: 0.85 },
+                        { text: "立刻認錯，調整策略", score: 0.1 }
+                    ]}
+                ]
+            },
+            dimension2: {
+                name: "過度自信指數",
+                weight: 0.30,
+                questions: [
+                    { id: 9, text: "你認為自己的投資能力在所有投資人中排名？", options: [
+                        { text: "前 10%，我比大多數人強", score: 0.95 },
+                        { text: "前 30%，略高於平均", score: 0.7 },
+                        { text: "中等水平，50% 左右", score: 0.3 },
+                        { text: "還在學習階段，不確定", score: 0.1 }
+                    ]},
+                    { id: 10, text: "看完一本投資書後，你覺得自己？", options: [
+                        { text: "已經掌握核心方法，可以開始實戰", score: 0.9 },
+                        { text: "學到很多，但需要實踐驗證", score: 0.4 },
+                        { text: "發現自己不懂的更多了", score: 0.05 },
+                        { text: "還需要更多學習和練習", score: 0.15 }
+                    ]},
+                    { id: 11, text: "你對技術分析的看法？", options: [
+                        { text: "絕對有效，我已經掌握", score: 0.95 },
+                        { text: "有參考價值，但不是全部", score: 0.4 },
+                        { text: "只是眾多工具之一", score: 0.2 },
+                        { text: "懷疑其有效性", score: 0.1 }
+                    ]},
+                    { id: 12, text: "你認為自己能預測短期走勢嗎？", options: [
+                        { text: "大部分時候可以", score: 0.95 },
+                        { text: "有時候可以", score: 0.7 },
+                        { text: "很難預測，但會嘗試", score: 0.4 },
+                        { text: "無法預測，只能應對", score: 0.1 }
+                    ]},
+                    { id: 13, text: "你過去一年的投資績效超越大盤，你認為這是？", options: [
+                        { text: "我的實力和判斷", score: 0.9 },
+                        { text: "實力加上一些運氣", score: 0.5 },
+                        { text: "主要是運氣好", score: 0.2 },
+                        { text: "需要更長時間驗證", score: 0.1 }
+                    ]},
+                    { id: 14, text: "你會在社群媒體分享投資觀點嗎？", options: [
+                        { text: "經常分享，幫助別人", score: 0.85 },
+                        { text: "偶爾分享，交流想法", score: 0.5 },
+                        { text: "很少分享，怕誤導人", score: 0.2 },
+                        { text: "從不分享，投資是私事", score: 0.1 }
+                    ]},
+                    { id: 15, text: "你對「黑天鵝事件」的態度？", options: [
+                        { text: "太少見了，不用擔心", score: 0.9 },
+                        { text: "會發生，但不會發生在我身上", score: 0.75 },
+                        { text: "有可能發生，需要準備", score: 0.3 },
+                        { text: "一定會發生，必須有對策", score: 0.1 }
+                    ]},
+                    { id: 16, text: "你認為專業投資人比你強多少？", options: [
+                        { text: "差不多，散戶也能贏", score: 0.9 },
+                        { text: "他們有優勢，但我也有機會", score: 0.6 },
+                        { text: "他們強很多，我需要學習", score: 0.2 },
+                        { text: "完全不同級別，謙卑學習", score: 0.05 }
+                    ]}
+                ]
+            },
+            dimension3: {
+                name: "羊群依賴度",
+                weight: 0.15,
+                questions: [
+                    { id: 17, text: "你做投資決策時，最常參考？", options: [
+                        { text: "社群媒體熱門討論", score: 0.95 },
+                        { text: "財經新聞報導", score: 0.7 },
+                        { text: "專業分析報告", score: 0.4 },
+                        { text: "自己的研究和邏輯", score: 0.1 }
+                    ]},
+                    { id: 18, text: "你會因為「大家都在買」而跟進嗎？", options: [
+                        { text: "會，群眾的智慧通常是對的", score: 0.9 },
+                        { text: "會參考，但不是唯一依據", score: 0.6 },
+                        { text: "不會，反而會警惕", score: 0.2 },
+                        { text: "完全不在意別人買什麼", score: 0.1 }
+                    ]},
+                    { id: 19, text: "你對 KOL 推薦的信任度？", options: [
+                        { text: "很信任，他們是專家", score: 0.9 },
+                        { text: "會參考，但會驗證", score: 0.5 },
+                        { text: "不太信任，只是參考", score: 0.3 },
+                        { text: "完全不信任，自己判斷", score: 0.1 }
+                    ]},
+                    { id: 20, text: "你看到股票討論度突然暴增時？", options: [
+                        { text: "立刻研究，不想錯過", score: 0.85 },
+                        { text: "感到好奇，會去看看", score: 0.6 },
+                        { text: "保持警惕，可能是高點", score: 0.2 },
+                        { text: "完全不受影響", score: 0.1 }
+                    ]},
+                    { id: 21, text: "你會避開「冷門股」嗎？", options: [
+                        { text: "會，太冷門沒有安全感", score: 0.8 },
+                        { text: "通常會，但不絕對", score: 0.5 },
+                        { text: "不會，冷門可能是機會", score: 0.2 },
+                        { text: "只看價值，不看熱度", score: 0.1 }
+                    ]},
+                    { id: 22, text: "你對「反向操作」的看法？", options: [
+                        { text: "太危險，不敢嘗試", score: 0.85 },
+                        { text: "理論上可行，但很難做到", score: 0.6 },
+                        { text: "有時候是對的", score: 0.3 },
+                        { text: "這是我的投資哲學", score: 0.1 }
+                    ]},
+                    { id: 23, text: "當市場共識與你的判斷相反時？", options: [
+                        { text: "懷疑自己，跟隨市場", score: 0.9 },
+                        { text: "感到不安，重新檢視", score: 0.6 },
+                        { text: "堅持己見，但保持開放", score: 0.3 },
+                        { text: "更有信心，市場常常錯", score: 0.15 }
+                    ]},
+                    { id: 24, text: "你參加投資群組的頻率？", options: [
+                        { text: "每天都看，怕錯過訊息", score: 0.9 },
+                        { text: "經常看，獲取資訊", score: 0.6 },
+                        { text: "偶爾看，參考而已", score: 0.3 },
+                        { text: "不參加，自己研究", score: 0.05 }
+                    ]}
+                ]
+            },
+            dimension4: {
+                name: "時間觀錯誤",
+                weight: 0.20,
+                questions: [
+                    { id: 25, text: "你期待多久看到投資回報？", options: [
+                        { text: "一個月內", score: 0.95 },
+                        { text: "三個月內", score: 0.8 },
+                        { text: "一年內", score: 0.5 },
+                        { text: "三年以上", score: 0.1 }
+                    ]},
+                    { id: 26, text: "你能接受多久不看盤？", options: [
+                        { text: "每小時都要看", score: 0.9 },
+                        { text: "每天看幾次", score: 0.7 },
+                        { text: "每週看一次", score: 0.3 },
+                        { text: "每月看一次就好", score: 0.1 }
+                    ]},
+                    { id: 27, text: "你對「複利」的理解？", options: [
+                        { text: "知道概念，但覺得太慢", score: 0.8 },
+                        { text: "理解，但很難等待", score: 0.5 },
+                        { text: "深信不疑，願意等待", score: 0.15 },
+                        { text: "這是我的投資核心", score: 0.05 }
+                    ]},
+                    { id: 28, text: "你做決策時考慮的時間尺度？", options: [
+                        { text: "當下的漲跌", score: 0.95 },
+                        { text: "未來幾週", score: 0.75 },
+                        { text: "未來幾個月", score: 0.5 },
+                        { text: "未來幾年", score: 0.1 }
+                    ]},
+                    { id: 29, text: "你對「慢慢變富」的接受度？", options: [
+                        { text: "無法接受，太慢了", score: 0.9 },
+                        { text: "理性上接受，情感上抗拒", score: 0.6 },
+                        { text: "能接受，但希望快一點", score: 0.3 },
+                        { text: "完全接受，這是唯一道路", score: 0.1 }
+                    ]},
+                    { id: 30, text: "你的交易頻率？", options: [
+                        { text: "每天都交易", score: 0.95 },
+                        { text: "每週交易", score: 0.7 },
+                        { text: "每月交易", score: 0.4 },
+                        { text: "幾個月才交易一次", score: 0.1 }
+                    ]},
+                    { id: 31, text: "你對「等待」的耐心？", options: [
+                        { text: "幾乎沒有耐心", score: 0.9 },
+                        { text: "耐心有限", score: 0.6 },
+                        { text: "有相當耐心", score: 0.3 },
+                        { text: "極度有耐心", score: 0.05 }
+                    ]},
+                    { id: 32, text: "你對短期波動的容忍度？", options: [
+                        { text: "完全無法忍受", score: 0.9 },
+                        { text: "會感到不舒服", score: 0.6 },
+                        { text: "可以接受", score: 0.3 },
+                        { text: "完全不在意", score: 0.1 }
+                    ]}
+                ]
+            },
+            dimension5: {
+                name: "風險錯覺程度",
+                weight: 0.10,
+                questions: [
+                    { id: 33, text: "你認為「高風險高報酬」是？", options: [
+                        { text: "絕對真理，一定成立", score: 0.9 },
+                        { text: "通常成立", score: 0.7 },
+                        { text: "不一定成立", score: 0.3 },
+                        { text: "常常是錯的", score: 0.1 }
+                    ]},
+                    { id: 34, text: "你對槓桿的看法？", options: [
+                        { text: "好工具，可以放大獲利", score: 0.95 },
+                        { text: "可以用，但要小心", score: 0.6 },
+                        { text: "很危險，盡量不用", score: 0.2 },
+                        { text: "絕對不碰", score: 0.05 }
+                    ]},
+                    { id: 35, text: "你能承受的最大虧損？", options: [
+                        { text: "不能虧，一定要賺", score: 0.95 },
+                        { text: "最多 10%", score: 0.6 },
+                        { text: "可以接受 30%", score: 0.3 },
+                        { text: "50% 以上也能承受", score: 0.1 }
+                    ]},
+                    { id: 36, text: "你對「黑天鵝」的準備？", options: [
+                        { text: "不會發生，不用準備", score: 0.95 },
+                        { text: "發生再說", score: 0.7 },
+                        { text: "有一些準備", score: 0.3 },
+                        { text: "有完整對沖策略", score: 0.05 }
+                    ]},
+                    { id: 37, text: "你的資產配置策略？", options: [
+                        { text: "集中在 1-2 個標的", score: 0.9 },
+                        { text: "3-5 個標的", score: 0.5 },
+                        { text: "10 個以上標的", score: 0.3 },
+                        { text: "跨資產類別配置", score: 0.1 }
+                    ]},
+                    { id: 38, text: "你對「安全邊際」的理解？", options: [
+                        { text: "不太理解這個概念", score: 0.9 },
+                        { text: "聽過，但不太用", score: 0.6 },
+                        { text: "會考慮，但不是核心", score: 0.3 },
+                        { text: "這是我投資的核心原則", score: 0.05 }
+                    ]},
+                    { id: 39, text: "你會定期檢視最壞情境嗎？", options: [
+                        { text: "從不，太悲觀了", score: 0.9 },
+                        { text: "很少檢視", score: 0.6 },
+                        { text: "偶爾檢視", score: 0.3 },
+                        { text: "這是我的常規作業", score: 0.1 }
+                    ]},
+                    { id: 40, text: "你對保險/對沖的態度？", options: [
+                        { text: "浪費錢，沒必要", score: 0.9 },
+                        { text: "知道但不會用", score: 0.6 },
+                        { text: "會考慮使用", score: 0.3 },
+                        { text: "這是我的核心策略", score: 0.05 }
+                    ]}
+                ]
+            }
+        };
+
+        // Global State
+        const state = {
+            currentQuestion: 0,
+            currentDimension: 1,
+            answers: {},
+            behaviorData: {
+                dimension1: { responseTimes: [], modificationsCount: 0 },
+                dimension2: { responseTimes: [], modificationsCount: 0 },
+                dimension3: { responseTimes: [], modificationsCount: 0 },
+                dimension4: { responseTimes: [], modificationsCount: 0 },
+                dimension5: { responseTimes: [], modificationsCount: 0 }
+            },
+            questionStartTime: null,
+            totalQuestions: 40
+        };
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Loaded');
+            
+            // Start button
+            const startBtn = document.getElementById('startBtn');
+            if (startBtn) {
+                startBtn.addEventListener('click', startQuiz);
+                console.log('Start button listener added');
+            }
+
+            // Next button
+            const nextBtn = document.getElementById('nextBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', nextQuestion);
+            }
+
+            // Result buttons
+            const investAnywayBtn = document.getElementById('investAnywayBtn');
+            if (investAnywayBtn) {
+                investAnywayBtn.addEventListener('click', investAnyway);
+            }
+
+            const learnBtn = document.getElementById('learnBtn');
+            if (learnBtn) {
+                learnBtn.addEventListener('click', showEducation);
+            }
+
+            const backToResultsBtn = document.getElementById('backToResultsBtn');
+            if (backToResultsBtn) {
+                backToResultsBtn.addEventListener('click', showResults);
+            }
+
+            // Initialize failure cases
+            initFailureCases();
+        });
+
+        function startQuiz() {
+            console.log('Starting quiz...');
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('quizContainer').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const dimKey = `dimension${state.currentDimension}`;
+            const dimension = questionDatabase[dimKey];
+            // 計算當前維度內的問題索引 (0-7)
+            const questionIndex = state.currentQuestion % 8;
+            const question = dimension.questions[questionIndex];
+
+            if (!question || state.currentQuestion >= 40) {
+                showLoading();
+                setTimeout(calculateResults, 2000);
+                return;
+            }
+
+            document.getElementById('questionCounter').textContent = 
+                `問題 ${state.currentQuestion + 1} / ${state.totalQuestions}`;
+            document.getElementById('dimensionTitle').textContent = dimension.name;
+            document.getElementById('questionText').textContent = question.text;
+
+            const progress = ((state.currentQuestion + 1) / state.totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option.text;
+                optionDiv.addEventListener('click', function() {
+                    selectOption(index, question.id);
+                });
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            state.questionStartTime = Date.now();
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(optionIndex, questionId) {
+            const responseTime = Date.now() - state.questionStartTime;
+            const dimKey = `dimension${state.currentDimension}`;
+            state.behaviorData[dimKey].responseTimes.push(responseTime);
+
+            if (state.answers[questionId] !== undefined) {
+                state.behaviorData[dimKey].modificationsCount++;
+            }
+
+            state.answers[questionId] = optionIndex;
+
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.option')[optionIndex].classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            state.currentQuestion++;
+            
+            if (state.currentQuestion % 8 === 0 && state.currentQuestion < 40) {
+                state.currentDimension++;
+            }
+
+            loadQuestion();
+        }
+
+        function showLoading() {
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('loadingScreen').classList.add('active');
+        }
+
+        function calculateImpulseCoefficient(behaviorData) {
+            if (!behaviorData || behaviorData.responseTimes.length === 0) return 1.0;
+            
+            const avgTime = behaviorData.responseTimes.reduce((a, b) => a + b, 0) / behaviorData.responseTimes.length;
+            
+            const speedScore = avgTime < 3000 ? 0.9 : avgTime < 5000 ? 0.6 : 0.3;
+            const modScore = behaviorData.modificationsCount > 2 ? 0.7 : behaviorData.modificationsCount > 0 ? 0.5 : 0.3;
+            const hesitationScore = avgTime > 30000 ? 0.3 : avgTime > 15000 ? 0.5 : 0.8;
+            
+            return speedScore * 0.4 + modScore * 0.3 + hesitationScore * 0.3;
+        }
+
+        function calculateBankruptcyProbability(sdi) {
+            const marketCoeff = 1.2;
+            const behaviorAmplifier = 1.1;
+            const rawProb = sdi * marketCoeff * behaviorAmplifier;
+            return Math.min(Math.round(rawProb * 100), 95);
+        }
+
+        function classifyInvestorType(scores) {
+            const emotion = scores.dimension1.final;
+            const confidence = scores.dimension2.final;
+            const herd = scores.dimension3.final;
+            const time = scores.dimension4.final;
+            const risk = scores.dimension5.final;
+
+            if (herd > 0.7 && emotion > 0.6) {
+                return {
+                    type: "韭菜型追高者",
+                    description: "極易受群體影響，在市場狂熱時追高買入",
+                    risks: ["追高套牢", "恐慌殺低", "反覆割肉"],
+                    bankruptcyPath: "牛市末期重倉 → 熊市恐慌賣出 → 資產歸零"
+                };
+            }
+            if (time > 0.8 && emotion > 0.7) {
+                return {
+                    type: "短線刺激型",
+                    description: "無法忍受等待，追求短期刺激和快速獲利",
+                    risks: ["過度交易", "手續費侵蝕", "情緒化決策"],
+                    bankruptcyPath: "頻繁交易 → 累積虧損 → 加大賭注 → 爆倉"
+                };
+            }
+            if (risk > 0.8 && confidence > 0.7) {
+                return {
+                    type: "槓桿賭徒型",
+                    description: "過度使用槓桿，低估風險高估自己",
+                    risks: ["爆倉", "強制平倉", "本金全失"],
+                    bankruptcyPath: "小賺開槓桿 → 浮盈加碼 → 反轉爆倉 → 負債"
+                };
+            }
+            if (confidence > 0.8 && time > 0.6) {
+                return {
+                    type: "技術迷信型",
+                    description: "過度相信技術分析，認為能預測市場",
+                    risks: ["過度自信", "忽視基本面", "事後諸葛"],
+                    bankruptcyPath: "連續預測成功 → 加大倉位 → 重大誤判 → 慘賠"
+                };
+            }
+            if (herd > 0.8) {
+                return {
+                    type: "消息依賴型",
+                    description: "高度依賴外部消息和他人建議",
+                    risks: ["被割韭菜", "訊息落後", "盲目跟單"],
+                    bankruptcyPath: "聽消息買入 → 成為最後接盤者 → 套牢虧損"
+                };
+            }
+            if (confidence > 0.7 && herd < 0.3) {
+                return {
+                    type: "偽理性自信型",
+                    description: "自認理性獨立，實則過度自信",
+                    risks: ["孤注一擲", "拒絕認錯", "逆勢硬扛"],
+                    bankruptcyPath: "堅信判斷 → 市場打臉 → 拒絕止損 → 深度套牢"
+                };
+            }
+            return {
+                type: "謹慎學習型",
+                description: "相對理性，但仍有改進空間",
+                risks: ["需持續學習", "保持謙卑", "避免自滿"],
+                bankruptcyPath: "風險相對較低，但不可掉以輕心"
+            };
+        }
+
+        function calculateResults() {
+            const dimensions = ['dimension1', 'dimension2', 'dimension3', 'dimension4', 'dimension5'];
+            const scores = {};
+            let totalWeightedScore = 0;
+
+            dimensions.forEach((dim) => {
+                const dimData = questionDatabase[dim];
+                const dimQuestions = dimData.questions;
+                let dimScore = 0;
+
+                dimQuestions.forEach(question => {
+                    const answer = state.answers[question.id];
+                    if (answer !== undefined) {
+                        dimScore += question.options[answer].score;
+                    }
+                });
+
+                const normalizedScore = dimScore / dimQuestions.length;
+                const impulseCoeff = calculateImpulseCoefficient(state.behaviorData[dim]);
+                const finalScore = normalizedScore * impulseCoeff;
+                
+                scores[dim] = {
+                    name: dimData.name,
+                    raw: normalizedScore,
+                    impulse: impulseCoeff,
+                    final: finalScore,
+                    weight: dimData.weight
+                };
+
+                totalWeightedScore += finalScore * dimData.weight;
+            });
+
+            const results = {
+                dimensions: scores,
+                sdi: totalWeightedScore,
+                bankruptcyProb: calculateBankruptcyProbability(totalWeightedScore),
+                investorType: classifyInvestorType(scores)
+            };
+
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            document.getElementById('loadingScreen').classList.remove('active');
+            document.getElementById('resultContainer').classList.add('active');
+
+            const sdiPercent = results.bankruptcyProb;
+            document.getElementById('sdiScore').textContent = `${sdiPercent}%`;
+            document.getElementById('investorTypeName').textContent = results.investorType.type;
+            document.getElementById('investorTypeDesc').textContent = results.investorType.description;
+
+            const dimensionScoresContainer = document.getElementById('dimensionScoresContainer');
+            dimensionScoresContainer.innerHTML = '';
+
+            const sortedDimensions = Object.entries(results.dimensions)
+                .sort((a, b) => b[1].final - a[1].final)
+                .slice(0, 3);
+
+            sortedDimensions.forEach(([key, dim]) => {
+                const scoreCard = document.createElement('div');
+                scoreCard.className = 'dimension-score';
+                scoreCard.innerHTML = `
+                    <h4>${dim.name}</h4>
+                    <div class="score-value">${Math.round(dim.final * 100)}/100</div>
+                    <div class="score-bar">
+                        <div class="score-bar-fill" style="width: 0%"></div>
+                    </div>
+                `;
+                dimensionScoresContainer.appendChild(scoreCard);
+            });
+
+            const risksList = document.getElementById('risksList');
+            risksList.innerHTML = '';
+            results.investorType.risks.forEach(risk => {
+                const li = document.createElement('li');
+                li.textContent = risk;
+                risksList.appendChild(li);
+            });
+
+            document.getElementById('bankruptcyPath').textContent = results.investorType.bankruptcyPath;
+
+            setTimeout(() => {
+                document.querySelectorAll('.score-bar-fill').forEach((bar, index) => {
+                    const width = sortedDimensions[index][1].final * 100;
+                    bar.style.width = `${width}%`;
+                });
+            }, 100);
+        }
+
+        function investAnyway() {
+            alert('⚠️ 警告：你確定要繼續嗎？\n\n請記住：\n• 你的自我毀滅傾向已被系統識別\n• 建議先完成教育模組\n• 至少等待 24 小時冷靜期\n\n市場不會消失，但你的資金可能會。');
+        }
+
+        function showEducation() {
+            document.getElementById('resultContainer').classList.remove('active');
+            document.getElementById('educationContainer').classList.add('active');
+        }
+
+        function showResults() {
+            document.getElementById('educationContainer').classList.remove('active');
+            document.getElementById('resultContainer').classList.add('active');
+        }
+
+        function initFailureCases() {
+            const cases = [
+                { id: 'bull', title: '牛市狂熱人格', desc: '在市場最瘋狂時，他們相信「這次不一樣」', example: '典型案例：2021 加密貨幣泡沫' },
+                { id: 'technical', title: '技術分析成癮人格', desc: '相信圖表能預測一切，忽略了基本面', example: '典型案例：無數技術分析師破產' },
+                { id: 'leverage', title: '槓桿自信人格', desc: '小贏開槓桿，大賠爆倉', example: '典型案例：長期資本管理公司' },
+                { id: 'social', title: '消息跟單人格', desc: '聽信社群媒體，成為最後接盤者', example: '典型案例：GameStop 散戶追高' },
+                { id: 'timing', title: '擇時交易人格', desc: '試圖抓住每個波段，最終錯過所有漲幅', example: '典型案例：頻繁交易者的悲劇' },
+                { id: 'contrarian', title: '偽逆向投資人格', desc: '誤把固執當逆向，拒絕認錯', example: '典型案例：堅持持有垃圾股' }
+            ];
+
+            const container = document.getElementById('failureCases');
+            if (container) {
+                cases.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = 'case-card';
+                    card.innerHTML = `
+                        <h3>${c.title}</h3>
+                        <p>${c.desc}</p>
+                        <p style="margin-top: 1rem; color: #666;">${c.example}</p>
+                    `;
+                    card.addEventListener('click', function() {
+                        showCaseDetail(c.id);
+                    });
+                    container.appendChild(card);
+                });
+            }
+        }
+
+        function showCaseDetail(caseType) {
+            const cases = {
+                bull: '心理特徵：\n• 相信「這次不一樣」\n• 無視估值泡沫\n• FOMO 達到極致\n\n破產路徑：\n牛市末期全倉 → 泡沫破裂 → 恐慌賣出 → 資產歸零',
+                technical: '心理特徵：\n• 相信圖表能預測一切\n• 忽視基本面\n\n破產路徑：\n迷信技術 → 過度交易 → 累積虧損 → 破產',
+                leverage: '典型案例：\n長期資本管理公司（LTCM），諾貝爾獎得主領軍，因高槓桿在 1998 年破產。\n\n破產路徑：\n小贏開槓桿 → 浮盈加碼 → 市場反轉 → 爆倉',
+                social: '典型案例：\nGameStop 事件中，許多散戶在 400 美元追高，最後套牢虧損 80%。\n\n破產路徑：\n看到熱點 → 追高買入 → 成為接盤者 → 深度套牢',
+                timing: '統計數據：\n研究顯示，頻繁交易者的平均報酬率比持有不動低 6-7%。\n\n破產路徑：\n試圖擇時 → 錯過漲幅 → 追高買入 → 虧損賣出',
+                contrarian: '心理特徵：\n• 誤把固執當逆向\n• 拒絕認錯\n\n破產路徑：\n逆向買入 → 持續下跌 → 拒絕認錯 → 資產歸零'
+            };
+            alert(cases[caseType] || '詳細案例');
+        }
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
